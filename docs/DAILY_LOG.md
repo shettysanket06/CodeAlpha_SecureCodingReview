@@ -44,3 +44,51 @@
 
 ### Day 1 status
 **Phase 1 & Phase 2: Complete.** Baseline SAST scan and manual OWASP/CWE audit are documented and committed locally.
+
+---
+
+## Day 2 — 25 November 2026
+
+**Project:** CodeAlpha Task 3 — Secure Coding Review  
+**Start time:** [Insert start time]  
+**End time:** [Insert end time]  
+**Break duration:** [Insert break duration]  
+**Actual focused working hours:** [Insert focused hours]  
+
+### Objectives
+- Perform controlled localhost PoC verification against `vulnerable_app/app.py` to confirm real-world exploitability before patching.
+- Capture before-state evidence screenshots in `assets/screenshots/`.
+- Build the hardened application (`remediated_app/`) resolving all 10 findings (`V-01`–`V-10`) without `#nosec` suppressions.
+- Re-run Bandit SAST (`bandit_after.*`) and execute automated security verification tests (`tests/security_verification.py`).
+
+### Activities completed
+
+| Task | Result |
+|---|---|
+| Controlled localhost PoC verification (`127.0.0.1:5000`) | Completed — confirmed unauthenticated `/admin/users` MD5 hash dump (`V-08`), SQLi login bypass (`admin' --` -> `302` admin session, `V-04`), SSTI/XSS (`49<script>alert(1)</script>`, `V-02`), path traversal (`..\app.py` source/secret leak, `V-06`), OS command injection (`127.0.0.1&whoami`, `V-05`), and active Werkzeug debugger on `0.0.0.0` (`V-09`) |
+| Build hardened application (`remediated_app/`) | Completed — implemented environment-loaded `SECRET_KEY`, Jinja2 variable auto-escaping, `werkzeug.security` salted hashing, parameterized SQLite queries, `ipaddress` + TCP `socket` check replacing `shell=True`, `secure_filename` + `send_from_directory`, JSON allowlisting replacing `pickle`, `@login_required` / `@admin_required` RBAC, security headers, and `debug=False` on `127.0.0.1` |
+| Post-remediation Bandit SAST scan (`Bandit 1.9.4`) | Passed — scanned 186 lines of code; **0 issues identified** (down from 13), `0` `#nosec` bypasses (`scan_results/bandit_after.txt`, `bandit_after.json`) |
+| Automated security verification (`tests/security_verification.py`) | Passed — **10/10 security checks passed**, verifying all exploit payloads are blocked (`400`/`401`/`403`/`404` or escaped) while legitimate analyst/admin workflows remain functional |
+
+### Problems encountered and resolutions
+- **Eliminating `subprocess` completely:** Rather than trying to sanitize shell arguments around `ping`, replaced OS command execution with strict IP validation (`ipaddress.ip_address`) and a pure-Python TCP socket check, removing the command-injection surface entirely.
+- **Preventing SSTI alongside XSS:** Interpolating user input into `render_template_string` via f-strings allowed both `<script>` injection and Jinja2 expression evaluation (`{{7*7}} -> 49`). Moving to a static template with `{{ msg }}` eliminated both vectors at once.
+
+### Skills and knowledge developed
+- Validating OWASP Top 10 flaws safely in an isolated localhost test environment using `curl.exe`.
+- Implementing defense-in-depth Flask remediation (RBAC decorators, parameterized SQL, salted password hashes, safe file serving, JSON allowlisting, and HTTP security headers).
+- Writing repeatable automated security regression tests using Flask's `test_client()`.
+
+### Evidence produced
+- `remediated_app/app.py`, `remediated_app/init_db.py`
+- `scan_results/bandit_after.txt`, `scan_results/bandit_after.json`
+- `tests/security_verification.py`
+- Before/after evidence screenshots in `assets/screenshots/`
+
+### Pending work (Day 3 — 26 November 2026)
+- Write `docs/SECURITY_REVIEW_REPORT.md` (executive summary, risk matrix, before/after code diffs, Bandit metrics).
+- Write `docs/SECURE_CODING_GUIDELINES.md` (Python/Flask best practices).
+- Write final `README.md`, push `CodeAlpha_SecureCodingReview` to GitHub (`shettysanket06`), and close out Project 3.
+
+### Day 2 status
+**Phase 3 & Phase 4: Complete.** All 10 vulnerabilities verified, remediated, re-scanned with 0 Bandit alerts, and validated via 10/10 automated tests.
