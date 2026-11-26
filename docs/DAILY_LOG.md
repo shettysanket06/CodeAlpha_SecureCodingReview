@@ -92,3 +92,36 @@
 
 ### Day 2 status
 **Phase 3 & Phase 4: Complete.** All 10 vulnerabilities verified, remediated, re-scanned with 0 Bandit alerts, and validated via 10/10 automated tests.
+
+---
+
+## Day 3 — 26 November 2026
+
+**Project:** CodeAlpha Task 3 — Secure Coding Review (Final Report & GitHub Publication)  
+**Start time:** [Insert start time]  
+**End time:** [Insert end time]  
+**Break duration:** [Insert break duration]  
+**Actual focused working hours:** [Insert focused hours]  
+
+### Objectives
+- Write the formal Security Code Review Report (`docs/SECURITY_REVIEW_REPORT.md`) with executive summary, Bandit metrics, risk matrix, and per-finding vulnerable vs. remediated code diffs.
+- Document reusable Python/Flask Secure Coding Guidelines (`docs/SECURE_CODING_GUIDELINES.md`).
+- Finalize `README.md`, clean `.gitignore` (`reports/`), verify evidence screenshots, and publish `CodeAlpha_SecureCodingReview` to GitHub (`shettysanket06`).
+
+### Activities completed
+
+| Task | Result |
+|---|---|
+| Write `docs/SECURITY_REVIEW_REPORT.md` | Completed — documented all 10 findings (`V-01`–`V-10`), SAST blind spots caught manually, localhost PoC proofs, before/after code diffs, and 10/10 verification results |
+| Write `docs/SECURE_CODING_GUIDELINES.md` | Completed — created reusable Python/Flask hardening standards across auth/crypto, access control, injection prevention, file handling/deserialization, and CI hygiene |
+| Write final `README.md` & update `.gitignore` | Completed — summarized audit highlights, repository layout, and reproduction commands; ignored runtime `reports/` directories |
+| Publish repository to GitHub | Completed — committed Day 3 documentation & screenshots on `main` and pushed to `https://github.com/shettysanket06/CodeAlpha_SecureCodingReview.git` |
+
+### Evidence produced
+- `docs/SECURITY_REVIEW_REPORT.md`
+- `docs/SECURE_CODING_GUIDELINES.md`
+- `README.md`
+- Live GitHub repository (`shettysanket06/CodeAlpha_SecureCodingReview`)
+
+### Project 3 final status
+**Complete and published on GitHub.** Ready to begin Project 4 (Network Intrusion Detection System — Task 4) on 27 November 2026.
