@@ -205,3 +205,8 @@ All 10 automated security checks passed against `remediated_app/`:
 8. Path Traversal (`..\app.py`) blocked (`HTTP 404`)
 9. Untrusted `pickle` payload rejected (`HTTP 400`)
 10. Authenticated admin export succeeds (`HTTP 200`) with 4 fields per user (no `password_hash`)
+
+
+## Current follow-up verification outcome — 29 November 2026
+
+The security-hardening branch CI completed successfully after the application, database initializer, regression tests, and local-development configuration updates. The run executed **27/27 passing unittest cases** and Bandit reported **0 findings across 287 lines** in remediated_app, with **0 #nosec suppressions**. This outcome supersedes the warning above for that tested branch revision. It does not supersede the stated residual risks, and it is not a production security certification.
