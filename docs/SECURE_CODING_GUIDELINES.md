@@ -24,3 +24,21 @@ Practical defensive coding standards derived from the CorpPortal security audit 
 - **Never run `debug=True` in production**, and bind local dev servers to `127.0.0.1` instead of `0.0.0.0`.
 - **Add HTTP defense-in-depth headers:** `Content-Security-Policy`, `X-Frame-Options: DENY`, and `Content-Type-Options: nosniff`.
 - **Pair SAST with manual review:** Run automated tools like Bandit in CI on every commit, and perform targeted manual reviews for authorization, business logic, template context, and file-path boundaries.
+
+
+## 6. CSRF, session transport and request integrity
+- Protect every state-changing browser request with CSRF validation. SameSite cookies are defense-in-depth, not a replacement for CSRF tokens.
+- Set session cookies Secure, HttpOnly and SameSite=Lax (or stricter when compatible). Test Secure cookies over HTTPS; do not weaken production settings for local HTTP testing.
+- Clear the session during login transitions and logout. Apply a reasonable session lifetime and avoid caching sensitive responses.
+- Keep the application signing secret stable across workers/restarts, generate it cryptographically, store it outside source control, and fail startup when production configuration is missing.
+
+## 7. Server-side request and network destination control
+- Validating that an input is syntactically an IP address does not authorize connecting to it.
+- Apply an explicit destination allowlist and restrict ports; use loopback-only defaults for a local training diagnostic.
+- Do not let users supply arbitrary internal destinations, hostnames or URLs to server-side network clients.
+
+## 8. Provisioning and regression evidence
+- Never seed known default accounts in a public repository. Provision the first administrator interactively or through a secure deployment process.
+- Use temporary databases and explicit test-only credentials in regression suites.
+- Keep positive tests for legitimate workflows alongside negative security tests.
+- Do not claim tests pass until the current source version has actually been executed. Re-run SAST after changes and pair it with manual review.
