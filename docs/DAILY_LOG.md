@@ -125,3 +125,33 @@
 
 ### Project 3 final status
 **Complete and published on GitHub.** Ready to begin Project 4 (Network Intrusion Detection System — Task 4) on 27 November 2026.
+
+
+---
+
+## Follow-up hardening — 29 November 2026
+
+**Work type:** Second-pass source review and remediation on branch `security-hardening`  
+**Start/end/break/focused hours:** [Record from actual timesheet; do not estimate]
+
+### Additional issues discovered in first remediation
+- Predictable seed account passwords were present as fallback values in the database initializer.
+- Login and preference-import POST requests did not have CSRF protection.
+- Session cookies did not set the Secure attribute.
+- The diagnostic route accepted any valid IP address, rather than an explicitly authorized destination.
+- Preference values were filtered by key but were not validated by expected type/value.
+- The first automated test script relied on a preinitialized database and published demo credentials.
+
+### Changes committed to the security-hardening branch
+- Required FLASK_SECRET_KEY with a minimum length of 32 characters; removed random-per-process fallback.
+- Removed automatic seeded accounts; schema initialization is separate from interactive administrator creation.
+- Added Flask-WTF global CSRF protection and CSRF tokens for login/logout forms.
+- Enabled Secure, HttpOnly and SameSite=Lax session-cookie settings.
+- Restricted diagnostic IP targets to an explicit allowlist (loopback only by default).
+- Tightened preference type/value validation and file path containment.
+- Replaced the original test script with isolated temporary-database regression tests.
+- Added a GitHub Actions workflow for automated tests and Bandit.
+- Updated README, security report, manual checklist and secure-coding guidance to distinguish historical results from current verification.
+
+### Verification status
+The CI workflow was observed running after the initial workflow commit. Do not report the new test suite as passed until the workflow for the latest branch commit completes successfully. No focused hours are entered here because they must come from the actual timesheet.
