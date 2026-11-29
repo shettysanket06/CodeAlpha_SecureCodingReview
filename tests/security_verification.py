@@ -224,6 +224,15 @@ class SecurityVerification(unittest.TestCase):
         self.assertIn(b"test report", response.data)
         self.assertIn("attachment", response.headers.get("Content-Disposition", ""))
 
+    def test_preferences_reject_cross_origin_referer(self):
+        self.login()
+        response = self.client.post(
+            "/import_prefs", base_url=self.base_url,
+            data={"data": "{}", "csrf_token": self.token()},
+            headers={"Referer": "https://attacker.invalid/"},
+        )
+        self.assertEqual(response.status_code, 400)
+
     def test_preferences_reject_missing_csrf(self):
         self.login()
         response = self.client.post(
