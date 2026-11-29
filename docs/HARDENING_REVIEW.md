@@ -80,3 +80,7 @@ GitHub Actions run for the branch revision after the local-development cookie co
 - GitHub Actions job: all steps completed successfully.
 
 This verifies the defined test suite and the Bandit profile used by the workflow. It does not prove absence of all vulnerabilities or production readiness. See the run linked from the repository Actions tab.
+
+## Existing local database migration warning
+
+The previous version may have created `remediated_app/portal.db` with public demo accounts/passwords. The new initializer intentionally does not delete or silently rewrite existing user records. For a disposable lab, stop the application, back up then remove the old database, and rerun schema initialization before creating a fresh administrator. If data must be retained, migrate/reset all previous account credentials through a controlled process before using the hardened code. Do not assume updating the Python source automatically changes users already stored in SQLite.
