@@ -41,6 +41,7 @@ python remediated_app\init_db.py
 python remediated_app\init_db.py --create-admin
 
 $env:FLASK_SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+$env:APP_ENV = "development"
 python remediated_app\app.py
 ~~~
 
@@ -51,7 +52,7 @@ python -m unittest discover -s tests -v
 bandit -r remediated_app -ll -ii
 ~~~
 
-The development server binds to loopback, but Secure cookies require HTTPS. A local interactive browser test over plain HTTP will not retain the session cookie with Secure enabled. Do not weaken the production flag to mask this; configure local HTTPS for manual browser testing.
+The development server binds to loopback. Setting APP_ENV=development is an explicit local-only override that disables Secure cookies so an HTTP localhost session can work. Unset APP_ENV or set it to production for deployment; Secure cookies are enabled by default and production must use HTTPS. Do not use the development override in production.
 
 ## Residual risks / scope limits
 
