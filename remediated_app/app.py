@@ -33,7 +33,9 @@ if not PING_ALLOWED_IPS:
 app = Flask(__name__)
 app.config.update(
     SECRET_KEY=SECRET_KEY,
-    SESSION_COOKIE_SECURE=True,
+    # Secure remains on by default; only an explicit local APP_ENV=development
+    # disables it so the HTTP-only Flask dev server can maintain a session.
+    SESSION_COOKIE_SECURE=os.environ.get("APP_ENV", "production").strip().lower() != "development",
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     PERMANENT_SESSION_LIFETIME=1800,
