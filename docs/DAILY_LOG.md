@@ -155,3 +155,12 @@
 
 ### Verification status
 The CI workflow was observed running after the initial workflow commit. Do not report the new test suite as passed until the workflow for the latest branch commit completes successfully. No focused hours are entered here because they must come from the actual timesheet.
+
+
+### Follow-up verification outcome — 29 November 2026
+
+- GitHub Actions ran the current hardened branch revision successfully.
+- Security regression suite: **27 tests executed, 27 passed**.
+- Bandit: **0 findings across 287 lines** in remediated_app; no #nosec suppressions.
+- An earlier workflow attempt had discovered zero tests due to the default unittest filename pattern; the workflow was corrected to explicitly discover security_verification.py. The subsequent run executed the 27 cases above.
+- This is a verified code/CI result, not proof of production readiness. Residual risks remain documented in docs/HARDENING_REVIEW.md.
