@@ -76,3 +76,25 @@
 ### Configuration & Startup (`app.py:12, 127-128`)
 - **Flaws:** Hardcoded `app.secret_key` (allows session cookie forgery), `debug=True` (exposes interactive Werkzeug debugger), `host="0.0.0.0"` (exposes dev server to LAN), and missing `HttpOnly`/`SameSite` + security response headers.
 - **Planned Fix:** Load `FLASK_SECRET_KEY` from environment with `secrets.token_hex(32)` fallback, set `SESSION_COOKIE_HTTPONLY=True` and `SESSION_COOKIE_SAMESITE="Lax"`, add `CSP`/`X-Frame-Options`/`X-Content-Type-Options` via `@app.after_request`, and bind to `127.0.0.1` with `debug=False`.
+
+
+## 4. Second-pass review — 29 November 2026
+
+The first remediated version was re-reviewed and the following additional risks were recorded:
+
+| Check | Required control | Current branch change | Status evidence |
+|---|---|---|---|
+| Application secret | No random-per-restart or predictable fallback; require external key | Requires FLASK_SECRET_KEY with 32+ characters | Startup guard in remediated_app/app.py |
+| Seed credentials | No public/default passwords | Schema-only init; interactive admin creation | remediated_app/init_db.py |
+| CSRF | Token on state-changing browser requests | Flask-WTF CSRFProtect; login/logout forms include tokens | tests/security_verification.py |
+| Cookie transport | Secure, HttpOnly, SameSite | All enabled in app config | Test checks Set-Cookie |
+| Diagnostic destinations | Authorize destinations, not just parse IP syntax | PING_ALLOWED_IPS, loopback by default | Allowlist tests |
+| Preferences | Validate types and allowed values | Strict theme, boolean and language checks | Positive/negative import tests |
+| File download | Prevent traversal and path escape | Safe basename plus realpath/commonpath check | Traversal and legitimate-download tests |
+| Test reproducibility | No dependency on checked-in DB or public sample passwords | Temporary DB and test fixture accounts | unittest suite |
+
+The updated suite and SAST command must pass in GitHub Actions before the second-pass checklist is marked verified. The archived 10/10 result refers to the previous test script and is not evidence for the new test suite.
+
+## 5. Residual risk
+
+Rate limiting/account lockout, MFA, password recovery, centralized audit logging, production secrets management, database migrations, and full browser-based testing remain out of scope. The diagnostic endpoint is intentionally limited and the vulnerable baseline must remain isolated.
