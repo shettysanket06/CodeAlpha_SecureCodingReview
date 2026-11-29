@@ -1,3 +1,21 @@
+
+
+> **Second-pass review note — 29 November 2026:** This report's original implementation-specific remediation details and ten-check result describe the first remediation version reviewed on 24–26 November. They are retained as a historical record and must not be read as verified statements about the current branch. The follow-up review found additional gaps in that first pass: predictable default seed passwords, no CSRF protection, no Secure session-cookie flag, and a diagnostic endpoint that accepted any syntactically valid IP address. The security-hardening branch changes these areas and replaces the original test script with an isolated regression suite. **The new suite and new Bandit scan remain unverified until CI completes.** The current branch is an educational hardening exercise, not a production certification.
+
+## Second-pass issues addressed in the security-hardening branch
+
+| Issue in first remediation | Follow-up control |
+|---|---|
+| Known default seed passwords | Schema-only initializer; interactive administrator provisioning; no automatic users |
+| Missing Secure cookie attribute | Secure, HttpOnly and SameSite=Lax cookie defaults |
+| No CSRF validation on state-changing requests | Flask-WTF global CSRF protection, including login/logout/preference import |
+| IP validation without destination authorization | Explicit IP allowlist, loopback-only by default |
+| Loose preference value handling | Allowed keys, exact types, constrained theme/language values |
+| Basic filename sanitization only | Filename must be a safe basename; canonical path must stay under reports directory |
+| Original script depended on local seed accounts | Temporary per-test SQLite databases and explicit test fixtures |
+
+See [HARDENING_REVIEW.md](HARDENING_REVIEW.md) for the setup and residual-risk notes. The rest of this document is the historical first-pass report; rerun tests and scans before updating status claims.
+
 ﻿# Security Code Review Report — CorpPortal Web Application
 
 **Project:** CodeAlpha Cybersecurity Internship — Task 3 (Secure Coding Review)  
