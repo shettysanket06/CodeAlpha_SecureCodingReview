@@ -58,10 +58,11 @@ Generate a fresh secret for your local session:
 
 ~~~powershell
 $env:FLASK_SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+$env:APP_ENV = "development"
 python remediated_app\app.py
 ~~~
 
-The development server binds to 127.0.0.1:5000. Secure cookies require HTTPS. Do not disable the Secure flag in a production deployment; use HTTPS end-to-end or a correctly configured trusted reverse proxy.
+The development server binds to 127.0.0.1:5000. APP_ENV=development is an explicit local-only mode that disables the Secure cookie flag so sessions work over the local HTTP dev server. Unset APP_ENV or set it to production when deploying; Secure cookies are then enabled and require HTTPS. Never disable Secure in production.
 
 The database and report directory may be overridden through CORP_DB_PATH and CORP_REPORTS_DIR. Additional diagnostic IP addresses must be explicitly configured with PING_ALLOWED_IPS; default destinations are 127.0.0.1 and ::1.
 
