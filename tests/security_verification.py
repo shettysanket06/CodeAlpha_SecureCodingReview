@@ -67,10 +67,14 @@ class SecurityVerification(unittest.TestCase):
                 "password": password,
                 "csrf_token": self.token(),
             },
+            headers=self.same_origin_headers(),
         )
 
+    def same_origin_headers(self):
+        return {"Referer": self.base_url + "/login"}
+
     def csrf_headers(self):
-        return {"X-CSRFToken": self.token()}
+        return {"X-CSRFToken": self.token(), **self.same_origin_headers()}
 
     def test_login_requires_csrf_token(self):
         response = self.client.post(
@@ -95,6 +99,7 @@ class SecurityVerification(unittest.TestCase):
         response = self.client.post(
             "/login", base_url=self.base_url,
             data={"username": "analyst1", "password": "wrong", "csrf_token": self.token()},
+            headers=self.same_origin_headers(),
         )
         self.assertEqual(response.status_code, 401)
 
@@ -102,6 +107,7 @@ class SecurityVerification(unittest.TestCase):
         response = self.client.post(
             "/login", base_url=self.base_url,
             data={"username": "admin1' --", "password": "wrong", "csrf_token": self.token()},
+            headers=self.same_origin_headers(),
         )
         self.assertEqual(response.status_code, 401)
 
@@ -140,7 +146,8 @@ class SecurityVerification(unittest.TestCase):
             self.client.get("/ping", base_url=self.base_url),
             self.client.get("/download", base_url=self.base_url),
             self.client.post("/import_prefs", base_url=self.base_url,
-                             data={"csrf_token": token, "data": "{}"}),
+                             data={"csrf_token": token, "data": "{}"},
+                             headers={"Referer": self.base_url + "/login"}),
             self.client.get("/admin/users", base_url=self.base_url),
         ]
         self.assertEqual([case.status_code for case in cases], [401, 401, 401, 401, 401])
@@ -229,6 +236,7 @@ class SecurityVerification(unittest.TestCase):
         response = self.client.post(
             "/import_prefs", base_url=self.base_url,
             data={"data": "not-json", **{"csrf_token": self.token()}},
+            headers=self.same_origin_headers(),
         )
         self.assertEqual(response.status_code, 400)
 
@@ -237,6 +245,7 @@ class SecurityVerification(unittest.TestCase):
         response = self.client.post(
             "/import_prefs", base_url=self.base_url,
             data={"data": "[]", "csrf_token": self.token()},
+            headers=self.same_origin_headers(),
         )
         self.assertEqual(response.status_code, 400)
 
@@ -245,6 +254,7 @@ class SecurityVerification(unittest.TestCase):
         response = self.client.post(
             "/import_prefs", base_url=self.base_url,
             data={"data": '{"theme":"dark","is_admin":true}', "csrf_token": self.token()},
+            headers=self.same_origin_headers(),
         )
         self.assertEqual(response.status_code, 400)
 
@@ -260,6 +270,7 @@ class SecurityVerification(unittest.TestCase):
                 response = self.client.post(
                     "/import_prefs", base_url=self.base_url,
                     data={"data": payload, "csrf_token": self.token()},
+                    headers=self.same_origin_headers(),
                 )
                 self.assertEqual(response.status_code, 400)
 
@@ -271,6 +282,7 @@ class SecurityVerification(unittest.TestCase):
                 "data": '{"theme":"dark","notifications":false,"language":"en"}',
                 "csrf_token": self.token(),
             },
+            headers=self.same_origin_headers(),
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["loaded_preferences"]["theme"], "dark")
@@ -278,7 +290,8 @@ class SecurityVerification(unittest.TestCase):
     def test_logout_requires_csrf_and_clears_session(self):
         self.login()
         response = self.client.post(
-            "/logout", base_url=self.base_url, data={"csrf_token": self.token()}
+            "/logout", base_url=self.base_url, data={"csrf_token": self.token()},
+            headers=self.same_origin_headers(),
         )
         self.assertEqual(response.status_code, 303)
         self.assertEqual(self.client.get("/search", base_url=self.base_url).status_code, 401)
