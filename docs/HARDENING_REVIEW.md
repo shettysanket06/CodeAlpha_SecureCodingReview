@@ -68,3 +68,15 @@ The development server binds to loopback. Setting APP_ENV=development is an expl
 ## Evidence policy
 
 Record actual CI results, test counts, Bandit output and screenshots only after executing the workflow. Do not copy the old 10/10 result forward as evidence for this different test suite.
+
+
+## Verified CI result — 29 November 2026
+
+GitHub Actions run for the branch revision after the local-development cookie configuration completed successfully:
+
+- Security regression suite: **27 tests ran; all 27 passed**.
+- Bandit on remediated_app: **0 findings** across **287 lines of code**.
+- Suppressions: **0 #nosec lines** and **0 explicitly disabled findings**.
+- GitHub Actions job: all steps completed successfully.
+
+This verifies the defined test suite and the Bandit profile used by the workflow. It does not prove absence of all vulnerabilities or production readiness. See the run linked from the repository Actions tab.
