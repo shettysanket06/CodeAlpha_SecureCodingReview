@@ -33,7 +33,7 @@ def initialize_database(db_path=DEFAULT_DB_PATH):
     notice_path = reports_dir / "welcome.txt"
     if not notice_path.exists():
         notice_path.write_text(
-            "CorpPortal local demonstration notice. No sensitive data is stored here.\\n",
+            "CorpPortal local demonstration notice. No sensitive data is stored here.\n",
             encoding="utf-8",
         )
     return db_path
