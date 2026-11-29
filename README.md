@@ -47,6 +47,8 @@ pip install -r requirements.txt
 
 The initializer creates an empty schema. It does not add a default admin, analyst, or staff password.
 
+> **Existing database warning:** If you ran the earlier version, your local `remediated_app/portal.db` may still contain the old demo accounts and their published default passwords. The new initializer does not delete or rewrite existing users. For a disposable lab, stop the app, back up then remove that old database, and rerun initialization before creating a new admin. If the database contains data you need, do not delete it; migrate/reset every old account password through a controlled process first.
+
 ~~~powershell
 python remediated_app\init_db.py
 python remediated_app\init_db.py --create-admin
